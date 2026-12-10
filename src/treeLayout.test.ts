@@ -30,3 +30,8 @@ test('no two ornaments overlap for count 80 (centres at least 10 apart)', () => 
 test('every ornament has a colour', () => {
   expect(ornamentPositions(7).every((p) => /^#[0-9a-f]{6}$/i.test(p.color))).toBe(true)
 })
+
+test('a few ornaments are spread down the tree, not bunched at the top', () => {
+  const lowest = Math.max(...ornamentPositions(6).map((p) => p.y))
+  expect(lowest).toBeGreaterThan(140)
+})

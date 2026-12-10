@@ -1,9 +1,10 @@
-import { ornamentPositions } from '../treeLayout'
+import { ornamentPositions, ornamentRadius } from '../treeLayout'
 
 type Props = { attempts: { id: string; friend_name: string; score: number }[] }
 
 export default function Tree({ attempts }: Props) {
   const spots = ornamentPositions(attempts.length)
+  const r = ornamentRadius(attempts.length)
   return (
     <svg viewBox="0 0 300 400" role="img" aria-label="Новогодняя ёлка" className="tree">
       <polygon points="150,20 270,360 30,360" fill="#1b7f3b" />
@@ -12,8 +13,8 @@ export default function Tree({ attempts }: Props) {
       {spots.map((p, i) => (
         <g key={attempts[i].id} data-testid="ornament">
           <title>{`${attempts[i].friend_name} — ${attempts[i].score}/10`}</title>
-          <circle cx={p.x} cy={p.y} r={5} fill={p.color} stroke="#00000055" strokeWidth={0.5} />
-          <text x={p.x} y={p.y + 2.5} fontSize={7} textAnchor="middle" fill="#111" fontWeight="bold">
+          <circle cx={p.x} cy={p.y} r={r} fill={p.color} stroke="#00000055" strokeWidth={0.5} />
+          <text x={p.x} y={p.y + r * 0.5} fontSize={r * 1.4} textAnchor="middle" fill="#111" fontWeight="bold">
             {attempts[i].score}
           </text>
         </g>
