@@ -1,0 +1,105 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { vi } from 'vitest'
+import { QUESTIONS, pickQuestionIds, questionById } from '../questions'
+
+const { ensureSession, createQuiz } = vi.hoisted(() => ({ ensureSession: vi.fn(), createQuiz: vi.fn() }))
+vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), ensureSession, createQuiz }))
+
+import { ApiError } from '../api'
+import Create from './Create'
+
+const ids = pickQuestionIds(QUESTIONS, 10, () => 0)
+
+beforeEach(() => {
+  vi.spyOn(Math, 'random').mockReturnValue(0)
+  ensureSession.mockReset().mockResolvedValue(undefined)
+  createQuiz.mockReset().mockResolvedValue('abcd1234')
+})
+afterEach(() => vi.restoreAllMocks())
+
+const renderCreate = () =>
+  render(
+    <MemoryRouter>
+      <Create />
+    </MemoryRouter>,
+  )
+
+async function enterName(name: string) {
+  const user = userEvent.setup()
+  await user.type(screen.getByLabelText('Твоё имя'), name)
+  return user
+}
+
+async function answerAll(user: ReturnType<typeof userEvent.setup>) {
+  for (let i = 0; i < 10; i++) {
+    await user.click(screen.getAllByTestId('option')[0])
+  }
+}
+
+test('blocks next step until name is 1..30 chars after trim', async () => {
+  renderCreate()
+  const next = screen.getByRole('button', { name: 'Дальше' })
+  expect(next).toBeDisabled()
+  const user = await enterName('   ')
+  expect(next).toBeDisabled()
+  await user.clear(screen.getByLabelText('Твоё имя'))
+  await user.type(screen.getByLabelText('Твоё имя'), 'я'.repeat(31))
+  expect(next).toBeDisabled()
+  await user.clear(screen.getByLabelText('Твоё имя'))
+  await user.type(screen.getByLabelText('Твоё имя'), 'Аня')
+  expect(next).toBeEnabled()
+})
+
+test('shows 10 questions in the chosen order', async () => {
+  renderCreate()
+  const user = await enterName('Аня')
+  await user.click(screen.getByRole('button', { name: 'Дальше' }))
+  for (let i = 0; i < 10; i++) {
+    expect(screen.getByText(`${i + 1} из 10`)).toBeInTheDocument()
+    expect(screen.getByText(questionById(ids[i]).self)).toBeInTheDocument()
+    await user.click(screen.getAllByTestId('option')[0])
+  }
+})
+
+test('replace question swaps one question for an unused one', async () => {
+  renderCreate()
+  const user = await enterName('Аня')
+  await user.click(screen.getByRole('button', { name: 'Дальше' }))
+  const before = questionById(ids[0]).self
+  expect(screen.getByText(before)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Заменить вопрос' }))
+  expect(screen.queryByText(before)).not.toBeInTheDocument()
+  const unused = QUESTIONS.find((q) => !ids.includes(q.id))!
+  expect(screen.getByText(unused.self)).toBeInTheDocument()
+})
+
+test('submits question ids and answers to createQuiz after the last answer', async () => {
+  renderCreate()
+  const user = await enterName(' Аня ')
+  await user.click(screen.getByRole('button', { name: 'Дальше' }))
+  await answerAll(user)
+  await waitFor(() => expect(createQuiz).toHaveBeenCalledTimes(1))
+  expect(createQuiz).toHaveBeenCalledWith('Аня', ids, new Array(10).fill(0))
+})
+
+test('shows share link and telegram url on success', async () => {
+  renderCreate()
+  const user = await enterName('Аня')
+  await user.click(screen.getByRole('button', { name: 'Дальше' }))
+  await answerAll(user)
+  expect(await screen.findByText(/\/t\/abcd1234/)).toBeInTheDocument()
+  const tg = screen.getByRole('link', { name: 'Отправить в Telegram' })
+  expect(tg.getAttribute('href')).toMatch(/^https:\/\/t\.me\/share\/url\?url=/)
+  expect(screen.getByRole('link', { name: 'Моя ёлка' })).toHaveAttribute('href', '/me')
+})
+
+test('shows readable message when createQuiz rejects with invalid_name', async () => {
+  createQuiz.mockRejectedValue(new ApiError('invalid_name'))
+  renderCreate()
+  const user = await enterName('Аня')
+  await user.click(screen.getByRole('button', { name: 'Дальше' }))
+  await answerAll(user)
+  expect(await screen.findByText(/Имя не подходит/)).toBeInTheDocument()
+})
