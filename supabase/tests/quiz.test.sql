@@ -104,6 +104,20 @@ select is((submit_attempt((select slug15 from ctx2), 'Оля', '20000000-0000-00
 select throws_ok($$select submit_attempt((select slug15 from ctx2), 'Паша', '20000000-0000-0000-0000-000000000003', '{0,1,2,3,0,1,2,3,0,1}')$$, 'P0001', 'invalid_guesses', '10 guesses for a 15-question quiz');
 select throws_ok($$select submit_attempt((select slug from ctx where slug is not null), 'Паша', '20000000-0000-0000-0000-000000000004', '{0,1,2,3,0,1,2,3,0,1,2,3,0,1,2}')$$, 'P0001', 'invalid_guesses', '15 guesses for a 10-question quiz');
 
+-- ---- owner results by secret key (any device) ----
+create temp table ctx3(k uuid);
+grant all on ctx3 to public;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select ok((my_tree()::jsonb->>'owner_key') is not null, 'my_tree exposes owner_key to the owner');
+reset role;
+insert into ctx3(k) select owner_key from quizzes where slug = (select slug from ctx where slug is not null);
+select pg_temp.as_anon();
+select is((get_results((select k from ctx3))::jsonb->>'slug'), (select slug from ctx where slug is not null), 'anon opens results by owner key');
+select is(jsonb_array_length(get_results((select k from ctx3))::jsonb->'attempts'), 4, 'results include all attempts');
+select ok(get_results(gen_random_uuid()) is null, 'unknown key gives null');
+select ok(not ((get_results((select k from ctx3))::jsonb) ? 'answers'), 'results never expose correct answers');
+select throws_ok($$select owner_key from quizzes$$, '42501', null, 'owner_key is not readable directly');
+
 -- ---- stats ----
 select ok(stats() >= 6, 'stats counts quizzes and attempts');
 

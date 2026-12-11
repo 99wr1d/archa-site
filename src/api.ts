@@ -5,6 +5,7 @@ export type MyTree = {
   slug: string
   author_name: string
   question_ids: number[]
+  owner_key: string
   attempts: { id: string; friend_name: string; score: number; created_at: string }[]
 } | null
 
@@ -90,6 +91,10 @@ export async function getLeaderboard(slug: string): Promise<LeaderRow[]> {
 
 export function getMyTree(): Promise<MyTree> {
   return rpc<MyTree>('my_tree')
+}
+
+export function getResults(key: string): Promise<MyTree> {
+  return rpc<MyTree>('get_results', { p_key: key })
 }
 
 export async function getStats(): Promise<number> {

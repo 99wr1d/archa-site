@@ -17,6 +17,7 @@ const renderPage = () =>
 const tree = (names: [string, number][]) => ({
   slug: 'abcd1234',
   author_name: 'Аня',
+  owner_key: '22222222-2222-2222-2222-222222222222',
   question_ids: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
   attempts: names.map(([friend_name, score], i) => ({ id: String(i), friend_name, score, created_at: '2026-12-10' })),
 })
@@ -66,4 +67,10 @@ test('leaderboard shows scores out of the quiz length', async () => {
   getMyTree.mockResolvedValue({ ...tree([['Боря', 12]]), question_ids: Array.from({ length: 15 }, (_, i) => i + 1) })
   renderPage()
   expect((await screen.findByRole('listitem')).textContent).toBe('Боря — 12/15')
+})
+
+test('shows the private results link that works on any device', async () => {
+  getMyTree.mockResolvedValue(tree([['Боря', 9]]))
+  renderPage()
+  expect(await screen.findByText(/\/r\/22222222-2222-2222-2222-222222222222/)).toBeInTheDocument()
 })

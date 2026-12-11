@@ -234,3 +234,5 @@ input:focus { outline: 3px solid var(--gold); border-color: transparent; }
 .length strong { font-size: 1.1rem; }
 .length span { opacity: 0.75; font-size: 0.9rem; }
 .length:hover, .length:focus-visible { transform: translateY(-2px); border-color: #ffd36e; background: rgba(255, 255, 255, 0.14); outline: none; }
+
+.hint { opacity: 0.75; font-size: 0.9rem; text-align: center; margin: 4px 0 16px; }

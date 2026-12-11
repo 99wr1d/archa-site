@@ -10,7 +10,7 @@ vi.mock('./supabase', () => ({
   supabase: { rpc, auth: { getSession, signInAnonymously } },
 }))
 
-import { ApiError, getClientKey, getQuiz, submitAttempt, ensureSession, getStats, createQuiz } from './api'
+import { ApiError, getClientKey, getQuiz, submitAttempt, ensureSession, getStats, createQuiz, getResults } from './api'
 
 beforeEach(() => {
   rpc.mockReset()
@@ -84,4 +84,16 @@ test('ensureSession signs in anonymously only when there is no session', async (
 test('getStats converts bigint string to number', async () => {
   rpc.mockResolvedValue({ data: '5569781', error: null })
   expect(await getStats()).toBe(5569781)
+})
+
+test('getResults passes the secret key and returns the tree', async () => {
+  const tree = { slug: 'abc', author_name: 'Аня', question_ids: [1], owner_key: 'k', attempts: [] }
+  rpc.mockResolvedValue({ data: tree, error: null })
+  expect(await getResults('11111111-1111-1111-1111-111111111111')).toEqual(tree)
+  expect(rpc).toHaveBeenCalledWith('get_results', { p_key: '11111111-1111-1111-1111-111111111111' })
+})
+
+test('getResults returns null for an unknown key', async () => {
+  rpc.mockResolvedValue({ data: null, error: null })
+  expect(await getResults('11111111-1111-1111-1111-111111111111')).toBeNull()
 })

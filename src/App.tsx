@@ -3,6 +3,7 @@ import Create from './pages/Create'
 import Home from './pages/Home'
 import MyTree from './pages/MyTree'
 import Quiz from './pages/Quiz'
+import Results from './pages/Results'
 
 export default function App() {
   return (
@@ -11,6 +12,7 @@ export default function App() {
       <Route path="/create" element={<Create />} />
       <Route path="/t/:slug" element={<Quiz />} />
       <Route path="/me" element={<MyTree />} />
+      <Route path="/r/:key" element={<Results />} />
     </Routes>
   )
 }

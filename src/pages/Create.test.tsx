@@ -4,8 +4,12 @@ import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import { QUESTIONS, pickQuestionIds, questionById } from '../questions'
 
-const { ensureSession, createQuiz } = vi.hoisted(() => ({ ensureSession: vi.fn(), createQuiz: vi.fn() }))
-vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), ensureSession, createQuiz }))
+const { ensureSession, createQuiz, getMyTree } = vi.hoisted(() => ({
+  ensureSession: vi.fn(),
+  createQuiz: vi.fn(),
+  getMyTree: vi.fn(),
+}))
+vi.mock('../api', async (orig) => ({ ...(await orig<typeof import('../api')>()), ensureSession, createQuiz, getMyTree }))
 
 import { ApiError } from '../api'
 import Create from './Create'
@@ -16,6 +20,7 @@ beforeEach(() => {
   vi.spyOn(Math, 'random').mockReturnValue(0)
   ensureSession.mockReset().mockResolvedValue(undefined)
   createQuiz.mockReset().mockResolvedValue('abcd1234')
+  getMyTree.mockReset().mockResolvedValue({ slug: 'abcd1234', owner_key: '33333333-3333-3333-3333-333333333333' })
 })
 afterEach(() => vi.restoreAllMocks())
 
@@ -129,4 +134,22 @@ test.each([
   await answerAll(user, count)
   await waitFor(() => expect(createQuiz).toHaveBeenCalledTimes(1))
   expect(createQuiz).toHaveBeenCalledWith('Аня', pickQuestionIds(QUESTIONS, count, () => 0), new Array(count).fill(0))
+})
+
+test('after creating, shows the private results link', async () => {
+  renderCreate()
+  const user = await enterName('Аня')
+  await start(user)
+  await answerAll(user)
+  expect(await screen.findByText(/\/r\/33333333-3333-3333-3333-333333333333/)).toBeInTheDocument()
+})
+
+test('still shows the friends link when the private key cannot be loaded', async () => {
+  getMyTree.mockRejectedValue(new Error('offline'))
+  renderCreate()
+  const user = await enterName('Аня')
+  await start(user)
+  await answerAll(user)
+  expect(await screen.findByText(/\/t\/abcd1234/)).toBeInTheDocument()
+  expect(screen.queryByText(/\/r\//)).not.toBeInTheDocument()
 })

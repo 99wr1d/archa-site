@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ApiError, createQuiz, ensureSession } from '../api'
+import { ApiError, createQuiz, ensureSession, getMyTree } from '../api'
+import { siteUrl } from '../url'
 import QuestionCard from '../components/QuestionCard'
 import { QUESTIONS, pickQuestionIds, questionById, replaceQuestionId } from '../questions'
 
@@ -18,6 +19,7 @@ export default function Create() {
   const [ids, setIds] = useState<number[]>([])
   const [answers, setAnswers] = useState<number[]>([])
   const [slug, setSlug] = useState('')
+  const [ownerKey, setOwnerKey] = useState('')
   const [error, setError] = useState('')
 
   const trimmed = name.trim()
@@ -28,6 +30,8 @@ export default function Create() {
     try {
       await ensureSession()
       setSlug(await createQuiz(trimmed, ids, finalAnswers))
+      // Личная ссылка — приятное дополнение: если не загрузилась, ёлка всё равно создана.
+      setOwnerKey((await getMyTree().catch(() => null))?.owner_key ?? '')
       setStep('done')
     } catch (e) {
       setError(
@@ -126,7 +130,7 @@ export default function Create() {
     )
   }
 
-  const url = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}/t/${slug}`
+  const url = siteUrl(`/t/${slug}`)
   const tg = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent('Насколько ты меня знаешь? Пройди мой новогодний тест 🎄')}`
   return (
     <main className="page">
@@ -139,6 +143,16 @@ export default function Create() {
       <a className="cta" href={tg} target="_blank" rel="noreferrer">
         Отправить в Telegram
       </a>
+      {ownerKey && (
+        <>
+          <h2>Твоя личная ссылка на результаты</h2>
+          <p>Сохрани её: по ней ты увидишь, кто как ответил, с любого устройства. Никому её не отправляй.</p>
+          <p className="share-url">{siteUrl(`/r/${ownerKey}`)}</p>
+          <button type="button" className="cta" onClick={() => void navigator.clipboard?.writeText(siteUrl(`/r/${ownerKey}`))}>
+            Скопировать личную ссылку
+          </button>
+        </>
+      )}
       <Link to="/me">Моя ёлка</Link>
     </main>
   )

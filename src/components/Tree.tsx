@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
-import { ornamentPositions, ornamentRadius } from '../treeLayout'
+import { useMemo } from 'react'
+import { ornamentRadius, scoreLayout } from '../treeLayout'
 
 type Props = { attempts: { id: string; friend_name: string; score: number }[]; total: number }
 
@@ -29,7 +30,7 @@ function bulbs() {
 const BULBS = bulbs()
 
 export default function Tree({ attempts, total }: Props) {
-  const spots = ornamentPositions(attempts.length)
+  const spots = useMemo(() => scoreLayout(attempts.map((a) => a.score), total), [attempts, total])
   const r = ornamentRadius(attempts.length)
   return (
     <svg viewBox="0 0 300 410" role="img" aria-label="Новогодняя ёлка" className="tree">
