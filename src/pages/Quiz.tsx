@@ -101,7 +101,8 @@ export default function QuizPage() {
     case 'result':
       return (
         <main className="page">
-          <h1>{view.score}/10</h1>
+          <p className="eyebrow">Твой результат</p>
+          <h1 className="score">{view.score}/10</h1>
           <Leaderboard rows={view.rows} highlight={trimmed} />
           {makeOwn}
         </main>
@@ -125,6 +126,9 @@ export default function QuizPage() {
       return (
         <main className="page">
           <p className="progress">{idx + 1} из 10</p>
+        <div className="bar" aria-hidden="true">
+          <span style={{ width: `${(idx + 1) * 10}%` }} />
+        </div>
           <QuestionCard
             key={q.id}
             text={q.friend.replace('{name}', quiz!.author_name)}

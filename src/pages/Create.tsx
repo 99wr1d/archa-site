@@ -65,6 +65,9 @@ export default function Create() {
     return (
       <main className="page">
         <p className="progress">{idx + 1} из 10</p>
+        <div className="bar" aria-hidden="true">
+          <span style={{ width: `${(idx + 1) * 10}%` }} />
+        </div>
         <QuestionCard
           key={q.id}
           text={q.self}
