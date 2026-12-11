@@ -94,7 +94,7 @@ export default function Create() {
     )
   }
 
-  const url = `${window.location.origin}/t/${slug}`
+  const url = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}/t/${slug}`
   const tg = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent('Насколько ты меня знаешь? Пройди мой новогодний тест 🎄')}`
   return (
     <main className="page">

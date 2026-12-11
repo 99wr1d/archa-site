@@ -33,7 +33,7 @@ export default function MyTree() {
     )
   }
 
-  const url = `${window.location.origin}/t/${tree.slug}`
+  const url = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}/t/${tree.slug}`
   const rows = [...tree.attempts].sort((a, b) => b.score - a.score)
   return (
     <main className="page">
