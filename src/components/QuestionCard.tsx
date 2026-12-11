@@ -1,12 +1,13 @@
 type Props = {
   text: string
   options: string[]
+  icons?: string[]
   selected: number | null
   onSelect: (i: number) => void
   onReplace?: () => void
 }
 
-export default function QuestionCard({ text, options, selected, onSelect, onReplace }: Props) {
+export default function QuestionCard({ text, options, icons, selected, onSelect, onReplace }: Props) {
   return (
     <section className="card">
       <h2>{text}</h2>
@@ -19,7 +20,12 @@ export default function QuestionCard({ text, options, selected, onSelect, onRepl
             className={selected === i ? 'option selected' : 'option'}
             onClick={() => onSelect(i)}
           >
-            {o}
+            {icons && (
+              <span className="pic" aria-hidden="true">
+                {icons[i]}
+              </span>
+            )}
+            <span className="label">{o}</span>
           </button>
         ))}
       </div>

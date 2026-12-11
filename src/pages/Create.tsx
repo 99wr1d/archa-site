@@ -72,6 +72,7 @@ export default function Create() {
           key={q.id}
           text={q.self}
           options={q.options}
+          icons={q.icons}
           selected={null}
           onSelect={onSelect}
           onReplace={() => setIds(replaceQuestionId(QUESTIONS, ids, idx))}

@@ -131,41 +131,36 @@ input:focus { outline: 3px solid var(--gold); border-color: transparent; }
   animation: pop 0.25s ease-out;
 }
 @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
-.options { display: grid; gap: 12px; counter-reset: opt; }
-@counter-style ru-letters { system: alphabetic; symbols: А Б В Г; suffix: ''; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .option {
-  counter-increment: opt;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  gap: 10px;
+  min-height: 132px;
   font: inherit;
-  font-size: 1.05rem;
-  text-align: left;
-  padding: 14px 16px;
-  border-radius: 16px;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-align: center;
+  padding: 16px 10px;
+  border-radius: 20px;
   border: 2px solid var(--glass-border);
   background: #ffffff12;
   color: var(--text);
   cursor: pointer;
   transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
 }
-.option::before {
-  content: counter(opt, ru-letters);
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  color: #111;
-  background: var(--gold);
-}
-.option:nth-child(2)::before { background: #ff8fa3; }
-.option:nth-child(3)::before { background: #7dd3fc; }
-.option:nth-child(4)::before { background: #b8f2a1; }
-.option:hover { transform: translateX(4px); border-color: var(--gold); background: #ffffff22; }
-.option.selected { background: #ffffff33; border-color: var(--gold); }
+.option .pic { font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 4px 6px #0006); transition: transform 0.15s ease; }
+.option:nth-child(1) { --tint: #ffd34d33; }
+.option:nth-child(2) { --tint: #ff8fa333; }
+.option:nth-child(3) { --tint: #7dd3fc33; }
+.option:nth-child(4) { --tint: #b8f2a133; }
+.option { background: linear-gradient(160deg, var(--tint, #ffffff12), #ffffff0d); }
+.option:hover { transform: translateY(-3px); border-color: var(--gold); }
+.option:hover .pic { transform: scale(1.18) rotate(-6deg); }
+.option:active { transform: scale(0.97); }
+.option.selected { border-color: var(--gold); background: #ffffff33; }
 
 .progress { color: var(--muted); font-weight: 700; }
 .bar { height: 8px; border-radius: 999px; background: #ffffff1f; overflow: hidden; }

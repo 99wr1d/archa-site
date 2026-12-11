@@ -133,6 +133,7 @@ export default function QuizPage() {
             key={q.id}
             text={q.friend.replace('{name}', quiz!.author_name)}
             options={q.options}
+          icons={q.icons}
             selected={null}
             onSelect={onSelect}
           />

@@ -59,3 +59,11 @@ test('questionById throws for unknown id', () => {
   expect(() => questionById(9999)).toThrow()
   expect(questionById(1).id).toBe(1)
 })
+
+test('every option has its own emoji, unique within the question', () => {
+  for (const q of QUESTIONS) {
+    expect(q.icons).toHaveLength(4)
+    expect(q.icons.every((i) => i.trim().length > 0)).toBe(true)
+    expect(new Set(q.icons).size).toBe(4)
+  }
+})
