@@ -1,3 +1,5 @@
+import { EXTRA_ROWS } from './questionsExtra'
+
 export type Question = {
   id: number
   /** Формулировка для автора (второе лицо). */
@@ -111,13 +113,23 @@ const ICONS: [string, string, string, string][] = [
   ['🎁', '💌', '🍪', '🤷'],
 ]
 
-export const QUESTIONS: Question[] = ROWS.map(([self, friend, options], i) => ({
+const BASE: Question[] = ROWS.map(([self, friend, options], i) => ({
   id: i + 1,
   self,
   friend,
   options,
   icons: ICONS[i],
 }))
+
+const EXTRA: Question[] = EXTRA_ROWS.map(([self, friend, options, icons], i) => ({
+  id: BASE.length + i + 1,
+  self,
+  friend,
+  options,
+  icons,
+}))
+
+export const QUESTIONS: Question[] = [...BASE, ...EXTRA]
 
 function shuffle<T>(items: T[], rng: () => number): T[] {
   const a = [...items]

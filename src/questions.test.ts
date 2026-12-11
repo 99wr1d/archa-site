@@ -8,9 +8,18 @@ function seeded(seed: number) {
   }
 }
 
-test('pool has 45 questions with unique ids', () => {
-  expect(QUESTIONS).toHaveLength(45)
-  expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(45)
+test('pool has 200 questions with ids 1..200 in order', () => {
+  expect(QUESTIONS).toHaveLength(200)
+  expect(QUESTIONS.map((q) => q.id)).toEqual(Array.from({ length: 200 }, (_, i) => i + 1))
+})
+
+test('question texts are unique and each option has its own emoji', () => {
+  expect(new Set(QUESTIONS.map((q) => q.self)).size).toBe(200)
+  for (const q of QUESTIONS) {
+    expect(new Set(q.options).size).toBe(4)
+    expect(q.icons.every((i) => i.trim().length > 0)).toBe(true)
+    expect(new Set(q.icons).size).toBe(4)
+  }
 })
 
 test('every question has 4 non-empty options and {name} in friend text', () => {
