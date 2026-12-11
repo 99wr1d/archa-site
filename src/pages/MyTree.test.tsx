@@ -61,3 +61,9 @@ test('shows the public share link', async () => {
   renderPage()
   expect(await screen.findByText(/\/t\/abcd1234/)).toBeInTheDocument()
 })
+
+test('leaderboard shows scores out of the quiz length', async () => {
+  getMyTree.mockResolvedValue({ ...tree([['Боря', 12]]), question_ids: Array.from({ length: 15 }, (_, i) => i + 1) })
+  renderPage()
+  expect((await screen.findByRole('listitem')).textContent).toBe('Боря — 12/15')
+})

@@ -84,6 +84,26 @@ insert into attempts(quiz_id, friend_name, score, client_key)
 select pg_temp.as_anon();
 select throws_ok($$select submit_attempt((select max(slug2) from ctx), 'Лишний', '10000000-0000-0000-0000-000000000077', '{0,1,2,3,0,1,2,3,0,1}')$$, 'P0001', 'rate_limited', '21st attempt within a minute');
 
+-- ---- quiz lengths: 10 / 15 / 20 ----
+create temp table ctx2(slug15 text, slug20 text);
+grant all on ctx2 to public;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c3');
+insert into ctx2(slug15) select create_quiz('Лена', '{21,22,23,24,25,26,27,28,29,30,31,32,33,34,35}', '{0,1,2,3,0,1,2,3,0,1,2,3,0,1,2}');
+select ok((select slug15 from ctx2) is not null, '15-question quiz is created');
+select is(cardinality((select question_ids from get_quiz((select slug15 from ctx2)))), 15, 'get_quiz returns 15 ids');
+select lives_ok(
+  $$select create_quiz('Лена', '{41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60}', '{0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3}')$$,
+  '20-question quiz is created');
+select throws_ok($$select create_quiz('Лена', '{1,2,3,4,5,6,7,8,9,10,11,12}', '{0,1,2,3,0,1,2,3,0,1,2,3}')$$, 'P0001', 'invalid_questions', '12 questions is not an allowed size');
+select throws_ok($$select create_quiz('Лена', '{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}', '{0,1,2,3,0,1,2,3,0,1}')$$, 'P0001', 'invalid_answers', '15 questions need 15 answers');
+select throws_ok($$select create_quiz('Лена', '{1,2,3,4,5,6,7,8,9,10}', '{0,1,2,3,0,1,2,3,0,1,2,3,0,1,2}')$$, 'P0001', 'invalid_answers', '10 questions need 10 answers');
+select throws_ok($$select create_quiz('Лена', '{1,2,3,4,5,6,7,8,9,10,11,12,13,14,14}', '{0,1,2,3,0,1,2,3,0,1,2,3,0,1,2}')$$, 'P0001', 'invalid_questions', 'duplicate ids in 15 questions');
+select pg_temp.as_anon();
+select is((submit_attempt((select slug15 from ctx2), 'Ира', '20000000-0000-0000-0000-000000000001', '{0,1,2,3,0,1,2,3,0,1,2,3,0,1,2}')->>'score')::int, 15, '15 right of 15');
+select is((submit_attempt((select slug15 from ctx2), 'Оля', '20000000-0000-0000-0000-000000000002', '{0,1,2,3,0,1,2,3,0,1,2,3,0,0,0}')->>'score')::int, 13, '13 right of 15');
+select throws_ok($$select submit_attempt((select slug15 from ctx2), 'Паша', '20000000-0000-0000-0000-000000000003', '{0,1,2,3,0,1,2,3,0,1}')$$, 'P0001', 'invalid_guesses', '10 guesses for a 15-question quiz');
+select throws_ok($$select submit_attempt((select slug from ctx where slug is not null), 'Паша', '20000000-0000-0000-0000-000000000004', '{0,1,2,3,0,1,2,3,0,1,2,3,0,1,2}')$$, 'P0001', 'invalid_guesses', '15 guesses for a 10-question quiz');
+
 -- ---- stats ----
 select ok(stats() >= 6, 'stats counts quizzes and attempts');
 

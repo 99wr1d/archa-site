@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { ornamentPositions, ornamentRadius } from '../treeLayout'
 
-type Props = { attempts: { id: string; friend_name: string; score: number }[] }
+type Props = { attempts: { id: string; friend_name: string; score: number }[]; total: number }
 
 // Три гирлянды: начало, изгиб, конец (квадратичные кривые по ширине ёлки на этой высоте).
 const SWAGS: [number, number, number, number, number, number][] = [
@@ -28,7 +28,7 @@ function bulbs() {
 }
 const BULBS = bulbs()
 
-export default function Tree({ attempts }: Props) {
+export default function Tree({ attempts, total }: Props) {
   const spots = ornamentPositions(attempts.length)
   const r = ornamentRadius(attempts.length)
   return (
@@ -67,7 +67,7 @@ export default function Tree({ attempts }: Props) {
       />
       {spots.map((p, i) => (
         <g key={attempts[i].id} data-testid="ornament" className="ornament" style={{ '--i': i } as CSSProperties}>
-          <title>{`${attempts[i].friend_name} — ${attempts[i].score}/10`}</title>
+          <title>{`${attempts[i].friend_name} — ${attempts[i].score}/${total}`}</title>
           <circle cx={p.x} cy={p.y} r={r} fill={p.color} stroke="#00000066" strokeWidth={0.6} />
           <circle cx={p.x - r * 0.3} cy={p.y - r * 0.35} r={r * 0.25} fill="#ffffffaa" />
           <text x={p.x} y={p.y + r * 0.5} fontSize={r * 1.4} textAnchor="middle" fill="#111" fontWeight="bold">

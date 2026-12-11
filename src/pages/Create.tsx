@@ -4,12 +4,18 @@ import { ApiError, createQuiz, ensureSession } from '../api'
 import QuestionCard from '../components/QuestionCard'
 import { QUESTIONS, pickQuestionIds, questionById, replaceQuestionId } from '../questions'
 
-type Step = 'name' | 'questions' | 'saving' | 'done' | 'error'
+type Step = 'name' | 'length' | 'questions' | 'saving' | 'done' | 'error'
+
+const LENGTHS = [
+  { count: 10, title: 'Знакомые', hint: 'быстрый тест' },
+  { count: 15, title: 'Друзья', hint: 'в самый раз' },
+  { count: 20, title: 'Лучшие друзья', hint: 'для самых близких' },
+] as const
 
 export default function Create() {
   const [step, setStep] = useState<Step>('name')
   const [name, setName] = useState('')
-  const [ids, setIds] = useState<number[]>(() => pickQuestionIds(QUESTIONS, 10))
+  const [ids, setIds] = useState<number[]>([])
   const [answers, setAnswers] = useState<number[]>([])
   const [slug, setSlug] = useState('')
   const [error, setError] = useState('')
@@ -36,7 +42,7 @@ export default function Create() {
 
   function onSelect(i: number) {
     const next = [...answers, i]
-    if (next.length === 10) {
+    if (next.length === ids.length) {
       setAnswers(next)
       void submit(next)
     } else {
@@ -52,9 +58,35 @@ export default function Create() {
           Твоё имя
           <input value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        <button type="button" className="cta" disabled={!nameOk} onClick={() => setStep('questions')}>
+        <button type="button" className="cta" disabled={!nameOk} onClick={() => setStep('length')}>
           Дальше
         </button>
+      </main>
+    )
+  }
+
+  if (step === 'length') {
+    return (
+      <main className="page">
+        <h1>Для кого тест?</h1>
+        <div className="lengths">
+          {LENGTHS.map((l) => (
+            <button
+              key={l.count}
+              type="button"
+              className="length"
+              onClick={() => {
+                setIds(pickQuestionIds(QUESTIONS, l.count))
+                setStep('questions')
+              }}
+            >
+              <strong>{l.title}</strong>
+              <span>
+                {l.count} вопросов · {l.hint}
+              </span>
+            </button>
+          ))}
+        </div>
       </main>
     )
   }
@@ -64,9 +96,9 @@ export default function Create() {
     const q = questionById(ids[idx])
     return (
       <main className="page">
-        <p className="progress">{idx + 1} из 10</p>
+        <p className="progress">{idx + 1} из {ids.length}</p>
         <div className="bar" aria-hidden="true">
-          <span style={{ width: `${(idx + 1) * 10}%` }} />
+          <span style={{ width: `${((idx + 1) / ids.length) * 100}%` }} />
         </div>
         <QuestionCard
           key={q.id}

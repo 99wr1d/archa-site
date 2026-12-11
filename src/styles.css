@@ -219,3 +219,18 @@ input:focus { outline: 3px solid var(--gold); border-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   body::before, body::after, .glow, .bulb, .ornament, .card { animation: none; }
 }
+
+/* выбор длины теста */
+.lengths { display: grid; gap: 12px; }
+.length {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 16px 18px; text-align: left; cursor: pointer;
+  color: inherit; font: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.length strong { font-size: 1.1rem; }
+.length span { opacity: 0.75; font-size: 0.9rem; }
+.length:hover, .length:focus-visible { transform: translateY(-2px); border-color: #ffd36e; background: rgba(255, 255, 255, 0.14); outline: none; }

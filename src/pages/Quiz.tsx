@@ -59,7 +59,7 @@ export default function QuizPage() {
   function onSelect(i: number) {
     const next = [...guesses, i]
     setGuesses(next)
-    if (next.length === 10) void send(next)
+    if (next.length === quiz!.question_ids.length) void send(next)
   }
 
   const makeOwn = (
@@ -94,7 +94,7 @@ export default function QuizPage() {
       return (
         <main className="page">
           <p>Ты уже проходил этот тест.</p>
-          <Leaderboard rows={view.rows} />
+          <Leaderboard rows={view.rows} total={quiz!.question_ids.length} />
           {makeOwn}
         </main>
       )
@@ -102,8 +102,8 @@ export default function QuizPage() {
       return (
         <main className="page">
           <p className="eyebrow">Твой результат</p>
-          <h1 className="score">{view.score}/10</h1>
-          <Leaderboard rows={view.rows} highlight={trimmed} />
+          <h1 className="score">{view.score}/{quiz!.question_ids.length}</h1>
+          <Leaderboard rows={view.rows} highlight={trimmed} total={quiz!.question_ids.length} />
           {makeOwn}
         </main>
       )
@@ -125,15 +125,17 @@ export default function QuizPage() {
       const q = questionById(quiz!.question_ids[idx])
       return (
         <main className="page">
-          <p className="progress">{idx + 1} из 10</p>
-        <div className="bar" aria-hidden="true">
-          <span style={{ width: `${(idx + 1) * 10}%` }} />
-        </div>
+          <p className="progress">
+            {idx + 1} из {quiz!.question_ids.length}
+          </p>
+          <div className="bar" aria-hidden="true">
+            <span style={{ width: `${((idx + 1) / quiz!.question_ids.length) * 100}%` }} />
+          </div>
           <QuestionCard
             key={q.id}
             text={q.friend.replace('{name}', quiz!.author_name)}
             options={q.options}
-          icons={q.icons}
+            icons={q.icons}
             selected={null}
             onSelect={onSelect}
           />

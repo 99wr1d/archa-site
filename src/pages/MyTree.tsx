@@ -38,14 +38,14 @@ export default function MyTree() {
   return (
     <main className="page">
       <h1>Ёлка {tree.author_name} 🎄</h1>
-      <Tree attempts={tree.attempts} />
+      <Tree attempts={tree.attempts} total={tree.question_ids.length} />
       <p>Ссылка для друзей:</p>
       <p className="share-url">{url}</p>
       <button type="button" className="cta" onClick={() => void navigator.clipboard?.writeText(url)}>
         Скопировать
       </button>
       <h2>Кто знает тебя лучше всех</h2>
-      <Leaderboard rows={rows} />
+      <Leaderboard rows={rows} total={tree.question_ids.length} />
     </main>
   )
 }

@@ -31,11 +31,11 @@ beforeEach(() => {
   getLeaderboard.mockReset().mockResolvedValue([{ friend_name: 'Вика', score: 9 }])
 })
 
-async function play(name = 'Боря') {
+async function play(name = 'Боря', count = 10) {
   const user = userEvent.setup()
   await user.type(await screen.findByLabelText('Твоё имя'), name)
   await user.click(screen.getByRole('button', { name: 'Начать' }))
-  for (let i = 0; i < 10; i++) await user.click(screen.getAllByTestId('option')[i % 4])
+  for (let i = 0; i < count; i++) await user.click(screen.getAllByTestId('option')[i % 4])
 }
 
 test('shows not found for unknown slug', async () => {
@@ -100,4 +100,19 @@ test('rate limit shows a retry-later message', async () => {
   renderQuiz()
   await play()
   expect(await screen.findByText(/чуть позже/)).toBeInTheDocument()
+})
+
+test('a 15-question quiz shows progress and score out of 15 and sends 15 guesses', async () => {
+  const ids15 = Array.from({ length: 15 }, (_, i) => i + 1)
+  getQuiz.mockResolvedValue({ author_name: 'Аня', question_ids: ids15 })
+  submitAttempt.mockResolvedValue({ score: 12, leaderboard: [{ friend_name: 'Боря', score: 12 }] })
+  renderQuiz()
+  const user = userEvent.setup()
+  await user.type(await screen.findByLabelText('Твоё имя'), 'Боря')
+  await user.click(screen.getByRole('button', { name: 'Начать' }))
+  expect(screen.getByText('1 из 15')).toBeInTheDocument()
+  for (let i = 0; i < 15; i++) await user.click(screen.getAllByTestId('option')[i % 4])
+  await waitFor(() => expect(submitAttempt).toHaveBeenCalledTimes(1))
+  expect(submitAttempt.mock.calls[0][2]).toHaveLength(15)
+  expect(await screen.findAllByText(/12\/15/)).not.toHaveLength(0)
 })
