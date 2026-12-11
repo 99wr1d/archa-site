@@ -76,3 +76,21 @@ test('every option has its own emoji, unique within the question', () => {
     expect(new Set(q.icons).size).toBe(4)
   }
 })
+
+test('texts are gender-neutral: no "(а)"-style endings', () => {
+  const bad = /\((а|ла|ась|ка|ца|на|ая|ой|ую)\)|\(пошла\)|\(ся\)/i
+  for (const q of QUESTIONS) {
+    expect([q.id, q.self, q.friend, ...q.options].filter((t) => typeof t === 'string' && bad.test(t))).toEqual([])
+  }
+})
+
+test('every friend question mentions the author exactly through {name}', () => {
+  for (const q of QUESTIONS) {
+    expect(q.friend.split('{name}').length - 1).toBeGreaterThanOrEqual(1)
+    expect(q.friend).not.toContain('ты ')
+  }
+})
+
+test('self questions are addressed with "ты"-forms, not the author name', () => {
+  for (const q of QUESTIONS) expect(q.self).not.toContain('{name}')
+})
