@@ -34,7 +34,7 @@ export default function Home() {
         {count !== null && <p className="counter">{new Intl.NumberFormat('ru-RU').format(count)} {peopleDone(count)}</p>}
       </section>
       <section className="hero-tree" aria-hidden="true">
-        <Tree attempts={DEMO} total={10} />
+        <Tree attempts={DEMO} total={10} zoomable={false} />
       </section>
     </main>
   )

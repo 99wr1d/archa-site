@@ -238,4 +238,11 @@ input:focus { outline: 3px solid var(--gold); border-color: transparent; }
 .hint { opacity: 0.75; font-size: 0.9rem; text-align: center; margin: 4px 0 16px; }
 
 .ornament { cursor: pointer; }
-.ornament-name { fill: #fff; paint-order: stroke; stroke: #0b2a14; stroke-width: 1.6px; stroke-linejoin: round; font-weight: 600; pointer-events: none; }
+.ornament-name { fill: #fff; paint-order: stroke; stroke: #00000099; stroke-width: 1.2px; stroke-linejoin: round; font-weight: 700; pointer-events: none; }
+.tree-wrap { position: relative; width: 100%; max-width: 460px; align-self: center; margin: 0 auto; }
+.page.home .tree-wrap { max-width: 260px; }
+.tree-scroll { overflow: auto; max-height: 80vh; text-align: center; }
+.tree-scroll .tree { max-width: none; display: block; margin: 0 auto; }
+.tree-zoom { position: absolute; right: 4px; bottom: 8px; z-index: 2; display: flex; flex-direction: column; gap: 6px; }
+.tree-zoom button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #ffffff55; background: #0b1b3acc; color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+.tree-zoom button:disabled { opacity: 0.35; cursor: default; }

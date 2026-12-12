@@ -1,4 +1,4 @@
-import { LABEL_H, LABEL_W, ornamentRadius, scoreLayout } from './treeLayout'
+import { namesFit, ornamentRadius, scoreLayout } from './treeLayout'
 
 const halfWidthAt = (y: number) => (120 * (y - 20)) / 340
 
@@ -88,17 +88,21 @@ test('every ornament has a colour', () => {
   expect(scoreLayout([1, 2, 3, 4, 5, 6, 7], 10).every((p) => /^#[0-9a-f]{6}$/i.test(p.color))).toBe(true)
 })
 
-test('labeled mode keeps room for a name under every ornament', () => {
-  const spots = scoreLayout(randomScores(15, 15), 15, true)
-  for (let i = 0; i < spots.length; i++)
-    for (let j = i + 1; j < spots.length; j++) {
-      const dx = Math.abs(spots[i].x - spots[j].x)
-      const dy = Math.abs(spots[i].y - spots[j].y)
-      expect(dx >= LABEL_W || dy >= LABEL_H).toBe(true)
-    }
+test('ornaments are big while there are few friends and shrink as the tree fills up', () => {
+  expect(ornamentRadius(5)).toBeGreaterThanOrEqual(14)
+  for (let n = 1; n < 150; n++) expect(ornamentRadius(n + 1)).toBeLessThanOrEqual(ornamentRadius(n))
 })
 
-test('labeled mode still hangs a better score higher', () => {
-  const [low, high] = scoreLayout([2, 9], 10, true)
-  expect(high.y).toBeLessThan(low.y)
+test('names are written inside the ornaments only while they are big enough', () => {
+  expect(namesFit(12)).toBe(true)
+  expect(namesFit(24)).toBe(true)
+  expect(namesFit(100)).toBe(false)
+})
+
+test('twelve big ornaments fit without overlap', () => {
+  const pts = scoreLayout(randomScores(12, 10, 9), 10)
+  const minGap = 2 * ornamentRadius(12)
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++)
+      expect(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y)).toBeGreaterThanOrEqual(minGap - 0.01)
 })
