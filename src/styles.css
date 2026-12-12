@@ -236,3 +236,6 @@ input:focus { outline: 3px solid var(--gold); border-color: transparent; }
 .length:hover, .length:focus-visible { transform: translateY(-2px); border-color: #ffd36e; background: rgba(255, 255, 255, 0.14); outline: none; }
 
 .hint { opacity: 0.75; font-size: 0.9rem; text-align: center; margin: 4px 0 16px; }
+
+.ornament { cursor: pointer; }
+.ornament-name { fill: #fff; paint-order: stroke; stroke: #0b2a14; stroke-width: 1.6px; stroke-linejoin: round; font-weight: 600; pointer-events: none; }

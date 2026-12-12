@@ -1,4 +1,4 @@
-import { ornamentRadius, scoreLayout } from './treeLayout'
+import { LABEL_H, LABEL_W, ornamentRadius, scoreLayout } from './treeLayout'
 
 const halfWidthAt = (y: number) => (120 * (y - 20)) / 340
 
@@ -86,4 +86,19 @@ test('many people with the same score still fit without overlap', () => {
 
 test('every ornament has a colour', () => {
   expect(scoreLayout([1, 2, 3, 4, 5, 6, 7], 10).every((p) => /^#[0-9a-f]{6}$/i.test(p.color))).toBe(true)
+})
+
+test('labeled mode keeps room for a name under every ornament', () => {
+  const spots = scoreLayout(randomScores(15, 15), 15, true)
+  for (let i = 0; i < spots.length; i++)
+    for (let j = i + 1; j < spots.length; j++) {
+      const dx = Math.abs(spots[i].x - spots[j].x)
+      const dy = Math.abs(spots[i].y - spots[j].y)
+      expect(dx >= LABEL_W || dy >= LABEL_H).toBe(true)
+    }
+})
+
+test('labeled mode still hangs a better score higher', () => {
+  const [low, high] = scoreLayout([2, 9], 10, true)
+  expect(high.y).toBeLessThan(low.y)
 })

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
-import { useMemo } from 'react'
-import { ornamentRadius, scoreLayout } from '../treeLayout'
+import { useMemo, useState } from 'react'
+import { LABEL_LIMIT, ornamentRadius, scoreLayout } from '../treeLayout'
 
 type Props = { attempts: { id: string; friend_name: string; score: number }[]; total: number }
 
@@ -29,8 +29,12 @@ function bulbs() {
 }
 const BULBS = bulbs()
 
+const shortName = (name: string) => (name.length > 9 ? `${name.slice(0, 8)}…` : name)
+
 export default function Tree({ attempts, total }: Props) {
-  const spots = useMemo(() => scoreLayout(attempts.map((a) => a.score), total), [attempts, total])
+  const labeled = attempts.length <= LABEL_LIMIT
+  const [picked, setPicked] = useState<string | null>(null)
+  const spots = useMemo(() => scoreLayout(attempts.map((a) => a.score), total, labeled), [attempts, total, labeled])
   const r = ornamentRadius(attempts.length)
   return (
     <svg viewBox="0 0 300 410" role="img" aria-label="Новогодняя ёлка" className="tree">
@@ -67,13 +71,31 @@ export default function Tree({ attempts, total }: Props) {
         strokeWidth="0.8"
       />
       {spots.map((p, i) => (
-        <g key={attempts[i].id} data-testid="ornament" className="ornament" style={{ '--i': i } as CSSProperties}>
+        <g
+          key={attempts[i].id}
+          data-testid="ornament"
+          className="ornament"
+          style={{ '--i': i } as CSSProperties}
+          onClick={() => setPicked(attempts[i].id === picked ? null : attempts[i].id)}
+        >
           <title>{`${attempts[i].friend_name} — ${attempts[i].score}/${total}`}</title>
           <circle cx={p.x} cy={p.y} r={r} fill={p.color} stroke="#00000066" strokeWidth={0.6} />
           <circle cx={p.x - r * 0.3} cy={p.y - r * 0.35} r={r * 0.25} fill="#ffffffaa" />
           <text x={p.x} y={p.y + r * 0.5} fontSize={r * 1.4} textAnchor="middle" fill="#111" fontWeight="bold">
             {attempts[i].score}
           </text>
+          {(labeled || picked === attempts[i].id) && (
+            <text
+              data-testid={`label-${attempts[i].id}`}
+              className="ornament-name"
+              x={p.x}
+              y={p.y + r + 7}
+              fontSize={6.5}
+              textAnchor="middle"
+            >
+              {shortName(attempts[i].friend_name)}
+            </text>
+          )}
         </g>
       ))}
     </svg>

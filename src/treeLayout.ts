@@ -9,6 +9,12 @@ const Y_BOTTOM = 344
 /** Радиус игрушки: крупные, пока их мало; мелкие, когда ёлка густо увешана. */
 export const ornamentRadius = (count: number) => (count > 55 ? 5 : 7)
 
+/** До скольких друзей имена подписаны прямо на ёлке; дальше имя видно по нажатию. */
+export const LABEL_LIMIT = 20
+/** Место под подпись: ширина и высота «игрушка + имя» (в единицах viewBox). */
+export const LABEL_W = 32
+export const LABEL_H = 21
+
 const halfWidthAt = (y: number) => (120 * (y - 20)) / 340
 
 /** Сдвиг от оси ёлки для игрушки номер i: от -48 до +48, детерминированно. */
@@ -19,15 +25,17 @@ const prefer = (i: number) => (((i * 5) % 9) - 4) * 12
  * горизонтальные «этажи» (от 0 до total); если на этаже тесно, игрушка занимает ближайшее
  * свободное место рядом. Итоговый массив — в том же порядке, что и scores.
  */
-export function scoreLayout(scores: number[], total: number): Ornament[] {
+export function scoreLayout(scores: number[], total: number, labeled = false): Ornament[] {
   const n = scores.length
   const r = ornamentRadius(n)
   const gap = 2 * r + 1
   const placed: { x: number; y: number }[] = []
   const out: Ornament[] = new Array(n)
 
+  const apart = (p: { x: number; y: number }, x: number, y: number) =>
+    labeled ? Math.abs(p.x - x) >= LABEL_W || Math.abs(p.y - y) >= LABEL_H : Math.hypot(p.x - x, p.y - y) >= gap
   const fits = (x: number, y: number) =>
-    Math.abs(x - 150) <= halfWidthAt(y) - r - 1 && placed.every((p) => Math.hypot(p.x - x, p.y - y) >= gap)
+    Math.abs(x - 150) <= halfWidthAt(y) - r - 1 && placed.every((p) => apart(p, x, y))
 
   // Лучшие результаты размещаем первыми: у верхушки места меньше всего.
   const order = scores.map((s, i) => i).sort((a, b) => scores[b] - scores[a] || a - b)
